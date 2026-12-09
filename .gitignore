@@ -1,1 +1,5 @@
-node_modules/echo .envecho uploads/echo __pycache__/echo *.pyc
+node_modules/ 
+.env 
+uploads/ 
+__pycache__/ 
+*.pyc
