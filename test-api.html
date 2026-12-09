@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - StudyMate AI</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left-color: #10b981;
+            color: #059669;
+        }
+        .error {
+            border-left-color: #ef4444;
+            color: #dc2626;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.online {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .status.offline {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .links {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e5e5;
+        }
+        .links a {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .links a:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 StudyMate AI - API Test Dashboard</h1>
+        
+        <div class="test-section">
+            <h2>1. Server Health Check <span class="status" id="serverStatus">Checking...</span></h2>
+            <button onclick="testHealth()">Test Server Health</button>
+            <div class="result" id="healthResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Test Registration (Will create test account)</h2>
+            <button onclick="testRegister()">Test Registration API</button>
+            <div class="result" id="registerResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Test Login (After Registration)</h2>
+            <button onclick="testLogin()">Test Login API</button>
+            <div class="result" id="loginResult"></div>
+        </div>
+
+        <div class="links">
+            <h3 style="color: #333; margin-bottom: 15px;">🎯 Go to Application:</h3>
+            <a href="register.html">📝 Register Page</a>
+            <a href="login.html">🔐 Login Page</a>
+            <a href="index.html">🏠 Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Check server health on load
+        window.onload = () => {
+            testHealth();
+        };
+
+        async function testHealth() {
+            const result = document.getElementById('healthResult');
+            const status = document.getElementById('serverStatus');
+            
+            result.innerHTML = '⏳ Testing server connection...';
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `✅ SUCCESS!\n\n${JSON.stringify(data, null, 2)}`;
+                    status.className = 'status online';
+                    status.textContent = 'Online';
+                } else {
+                    throw new Error('Server returned unsuccessful response');
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ ERROR!\n\n${error.message}\n\nMake sure your backend server is running:\nnpm run dev`;
+                status.className = 'status offline';
+                status.textContent = 'Offline';
+            }
+        }
+
+        async function testRegister() {
+            const result = document.getElementById('registerResult');
+            result.innerHTML = '⏳ Testing registration...';
+            
+            const testUser = {
+                fullname: 'Test User',
+                email: `test${Date.now()}@example.com`,
+                password: 'password123'
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testUser)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `✅ REGISTRATION SUCCESS!\n\nUser Created:\nEmail: ${testUser.email}\nPassword: ${testUser.password}\n\nToken: ${data.token.substring(0, 50)}...\n\nFull Response:\n${JSON.stringify(data, null, 2)}`;
+                    
+                    // Store token for login test
+                    localStorage.setItem('test_token', data.token);
+                    localStorage.setItem('test_email', testUser.email);
+                    localStorage.setItem('test_password', testUser.password);
+                } else {
+                    result.className = 'result error';
+                    result.innerHTML = `⚠️ Registration failed:\n\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ ERROR!\n\n${error.message}`;
+            }
+        }
+
+        async function testLogin() {
+            const result = document.getElementById('loginResult');
+            const email = localStorage.getItem('test_email') || 'test@example.com';
+            const password = localStorage.getItem('test_password') || 'password123';
+            
+            result.innerHTML = '⏳ Testing login...';
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    result.className = 'result success';
+                    result.innerHTML = `✅ LOGIN SUCCESS!\n\nEmail: ${email}\nPassword: ${password}\n\nToken: ${data.token.substring(0, 50)}...\n\nUser Info:\n${JSON.stringify(data.user, null, 2)}`;
+                } else {
+                    result.className = 'result error';
+                    result.innerHTML = `⚠️ Login failed:\n\n${JSON.stringify(data, null, 2)}\n\nTry running the Registration test first!`;
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `❌ ERROR!\n\n${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
